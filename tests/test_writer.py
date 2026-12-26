@@ -56,3 +56,11 @@ def test_special_text_survives_round_trip(tmp_path: Path, text: str) -> None:
     write_csv([row], path)
 
     assert read_rows(path) == [row]
+
+
+def test_unknown_key_raises_value_error(tmp_path: Path) -> None:
+    """A key that is not a CSV column is an error, not silently dropped."""
+    row = {"id": "SYS-1", "text": "Text", "priority": "high"}
+
+    with pytest.raises(ValueError, match="priority"):
+        write_csv([row], tmp_path / "out.csv")
